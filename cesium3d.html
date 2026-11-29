@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Model Bangunan 3D - WebGIS SGT</title>
+  <script>window.CESIUM_BASE_URL = 'libs/Cesium/';</script>
+  <link href="libs/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <script src="libs/Cesium/Cesium.js"></script>
+  <style>html, body { margin: 0; height: 100%; }</style>
+</head>
+<body>
+  <div id="cesiumContainer" style="position:absolute; inset:0"></div>
+  <script>
+    // imageryProvider:false untuk Cesium lama; removeAll() menjamin tanpa basemap Ion di versi mana pun
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      imageryProvider: false, baseLayerPicker: false, geocoder: false,
+      timeline: false, animation: false
+    });
+    viewer.imageryLayers.removeAll();
+
+    // Batas AOI (derajat): barat, selatan, timur, utara
+    const rect = Cesium.Rectangle.fromDegrees(116.6964, -0.9757, 116.6987, -0.9733);
+
+    viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+      url: 'tiles/ortho/{z}/{x}/{y}.png',
+      maximumLevel: 19,
+      rectangle: rect
+    }));
+
+    Cesium.GeoJsonDataSource.load('data/obj_terintegrasi.geojson').then(ds => {
+      viewer.dataSources.add(ds);
+      ds.entities.values.forEach(e => {
+        const p = e.properties;
+        if (p.kelas_nama.getValue() === 'bangunan') {
+          const h = Number(p.h_median.getValue());
+          e.polygon.height = 0;
+          e.polygon.extrudedHeight = isFinite(h) ? h : 0;
+          e.polygon.material = Cesium.Color.RED.withAlpha(0.8);
+          e.polygon.outline = false;
+        } else {
+          e.show = false;
+        }
+      });
+      viewer.flyTo(ds);
+    });
+  </script>
+</body>
+</html>
