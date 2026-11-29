@@ -1,103 +1,127 @@
 <!DOCTYPE html>
 <html lang='id'>
+
 <head>
-<meta charset='utf-8'>
-<title>WebGIS 2D-3D SGT</title>
-<meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'>
-<style>
-html, body, #map { height: 100%; margin: 0; }
-.panel, .legend { background: white; padding: 8px 10px; line-height: 1.5; border-radius: 4px; box-shadow: 0 0 6px rgba(0,0,0,0.3); font: 13px sans-serif; }
-.legend i { width: 14px; height: 14px; float: left; margin-right: 6px; opacity: 0.8; }
-</style>
+  <meta charset='utf-8'>
+  <title>WebGIS 2D-3D SGT</title>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'>
+  <style>
+    html,
+    body,
+    #map {
+      height: 100%;
+      margin: 0;
+    }
+
+    .panel,
+    .legend {
+      background: white;
+      padding: 8px 10px;
+      line-height: 1.5;
+      border-radius: 4px;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+      font: 13px sans-serif;
+    }
+
+    .legend i {
+      width: 14px;
+      height: 14px;
+      float: left;
+      margin-right: 6px;
+      opacity: 0.8;
+    }
+  </style>
 </head>
+
 <body>
-<div id='map'></div>
-<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
-<script>
-// 1. Peta dan layer dasar
-var map = L.map('map');
-map.setView([0, 110], 5); // sementara; nanti otomatis zoom ke data lewat fitBounds
+  <div id='map'></div>
+  <script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
+  <script>
+    // 1. Peta dan layer dasar
+    var map = L.map('map');
+    map.setView([0, 110], 5); // sementara; nanti otomatis zoom ke data lewat fitBounds
 
-var ortho = L.tileLayer('tiles/ortho/{z}/{x}/{y}.png', { minZoom: 15, maxZoom: 21, maxNativeZoom: 19, attribution: 'UAV orthophoto' });
-var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'OpenStreetMap' });
-ortho.addTo(map);
+    var ortho = L.tileLayer('tiles/ortho/{z}/{x}/{y}.png', { minZoom: 15, maxZoom: 21, maxNativeZoom: 19, attribution: 'UAV orthophoto' });
+    var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'OpenStreetMap' });
+    ortho.addTo(map);
 
-// 2. Warna per kelas (ISI sesuai nilai kelas_nama milikmu)
-var warna = { 'bangunan': '#e31a1c', 'vegetasi': '#33a02c', 'jalan/tanah': '#a6761d', 'lainnya': '#999999' };
-function gayaKelas(f) {
-  var c = warna[f.properties.kelas_nama] || '#999999';
-  return { color: c, weight: 1, fillColor: c, fillOpacity: 0.35 };
-}
+    // 2. Warna per kelas (ISI sesuai nilai kelas_nama milikmu)
+    var warna = { 'bangunan': '#e31a1c', 'vegetasi': '#33a02c', 'jalan': '#a6761d', 'lainnya': '#999999' };
+    function gayaKelas(f) {
+      var c = warna[f.properties.kelas_nama] || '#999999';
+      return { color: c, weight: 1, fillColor: c, fillOpacity: 0.35 };
+    }
 
-// 3. Layer hasil integrasi: klik objek -> popup atribut (identify)
-function popupAtribut(f, layer) {
-  var p = f.properties;
-  var tinggi = (p.h_median != null) ? Number(p.h_median).toFixed(2) + ' m' : '-';
-  var vol = (p.vol_m3 != null) ? p.vol_m3 + ' m3' : '-';
-  layer.bindPopup(
-    `<b>${p.obj_id}</b><br>Kelas: ${p.kelas_nama}<br>Luas: ${p.luas_m2} m2<br>` +
-    `Tinggi (median): ${tinggi}<br>Kategori: ${p.kat_tinggi || '-'}<br>Volume: ${vol}<br>` +
-    `<small>Sumber geometri: ${p.src_geom}<br>Sumber tinggi: ${p.src_tinggi}</small>`
-  );
-}
-var layerObjek = L.geoJSON(null, { style: gayaKelas, onEachFeature: popupAtribut }).addTo(map);
-fetch('data/obj_terintegrasi.geojson').then(r => r.json()).then(d => {
-  layerObjek.addData(d);
-  map.fitBounds(layerObjek.getBounds());
-});
+    // 3. Layer hasil integrasi: klik objek -> popup atribut (identify)
+    function popupAtribut(f, layer) {
+      var p = f.properties;
+      var tinggi = (p.h_median != null) ? Number(p.h_median).toFixed(2) + ' m' : '-';
+      var vol = (p.vol_m3 != null) ? p.vol_m3 + ' m3' : '-';
+      layer.bindPopup(
+        `<b>${p.obj_id}</b><br>Kelas: ${p.kelas_nama}<br>Luas: ${p.luas_m2} m2<br>` +
+        `Tinggi (median): ${tinggi}<br>Kategori: ${p.kat_tinggi || '-'}<br>Volume: ${vol}<br>` +
+        `<small>Sumber geometri: ${p.src_geom}<br>Sumber tinggi: ${p.src_tinggi}</small>`
+      );
+    }
+    var layerObjek = L.geoJSON(null, { style: gayaKelas, onEachFeature: popupAtribut }).addTo(map);
+    fetch('data/obj_terintegrasi.geojson').then(r => r.json()).then(d => {
+      layerObjek.addData(d);
+      map.fitBounds(layerObjek.getBounds());
+    });
 
-// 4. Layer hasil analisis: kepadatan bangunan per grid
-function warnaKDB(v) { return v > 60 ? '#800026' : v > 40 ? '#e31a1c' : v > 20 ? '#fd8d3c' : v > 5 ? '#fecc5c' : '#ffffb2'; }
-var layerGrid = L.geoJSON(null, {
-  style: f => ({ color: '#555', weight: 1, fillColor: warnaKDB(f.properties.kdb_persen), fillOpacity: 0.5 }),
-  onEachFeature: (f, l) => l.bindPopup('Kepadatan bangunan (KDB): ' + f.properties.kdb_persen + ' %')
-});
-fetch('data/grid_bld.geojson').then(r => r.json()).then(d => layerGrid.addData(d));
+    // 4. Layer hasil analisis: kepadatan bangunan per grid
+    function warnaKDB(v) { return v > 60 ? '#800026' : v > 40 ? '#e31a1c' : v > 20 ? '#fd8d3c' : v > 5 ? '#fecc5c' : '#ffffb2'; }
+    var layerGrid = L.geoJSON(null, {
+      style: f => ({ color: '#555', weight: 1, fillColor: warnaKDB(f.properties.kdb_persen), fillOpacity: 0.5 }),
+      onEachFeature: (f, l) => l.bindPopup('Kepadatan bangunan (KDB): ' + f.properties.kdb_persen + ' %')
+    });
+    fetch('data/grid_bld.geojson').then(r => r.json()).then(d => layerGrid.addData(d));
 
-// 5. Layer control
-L.control.layers(
-  { 'Orthophoto UAV': ortho, 'OpenStreetMap': osm },
-  { 'Segmentasi + atribut 3D': layerObjek, 'Analisis: kepadatan bangunan': layerGrid },
-  { collapsed: false }
-).addTo(map);
-L.control.scale().addTo(map);
+    // 5. Layer control
+    L.control.layers(
+      { 'Orthophoto UAV': ortho, 'OpenStreetMap': osm },
+      { 'Segmentasi + atribut 3D': layerObjek, 'Analisis: kepadatan bangunan': layerGrid },
+      { collapsed: false }
+    ).addTo(map);
+    L.control.scale().addTo(map);
 
-// 6. Legenda
-var legend = L.control({ position: 'bottomright' });
-legend.onAdd = function () {
-  var d = L.DomUtil.create('div', 'legend');
-  d.innerHTML = '<b>Kelas</b><br>';
-  Object.keys(warna).forEach(function (k) { d.innerHTML += `<i style='background:${warna[k]}'></i> ${k}<br>`; });
-  return d;
-};
-legend.addTo(map);
+    // 6. Legenda
+    var legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function () {
+      var d = L.DomUtil.create('div', 'legend');
+      d.innerHTML = '<b>Kelas</b><br>';
+      Object.keys(warna).forEach(function (k) { d.innerHTML += `- ${k}<br>`; });
+      return d;
+    };
+    legend.addTo(map);
 
-// 7. Query objek: cari bangunan dengan tinggi minimal tertentu + tautan ke tampilan 3D
-var panel = L.control({ position: 'topleft' });
-panel.onAdd = function () {
-  var div = L.DomUtil.create('div', 'panel');
-  div.innerHTML = `<b>Query objek</b><br>Tinggi minimal (m): <input id='tmin' type='number' value='4' step='0.5' style='width:60px'> <button id='btnQ'>Cari</button> <button id='btnR'>Reset</button><div id='hasilQ'></div><hr><a href='potree3d.html' target='_blank'>Buka tampilan 3D point cloud</a>`;
-  L.DomEvent.disableClickPropagation(div);
-  return div;
-};
-panel.addTo(map);
+    // 7. Query objek: cari bangunan dengan tinggi minimal tertentu + tautan ke tampilan 3D
+    var panel = L.control({ position: 'topleft' });
+    panel.onAdd = function () {
+      var div = L.DomUtil.create('div', 'panel');
+      div.innerHTML = `<b>Query objek</b><br>Tinggi minimal (m): <input id='tmin' type='number' value='4' step='0.5' style='width:60px'> <button id='btnQ'>Cari</button> <button id='btnR'>Reset</button><div id='hasilQ'></div><hr><a href='potree3d.html' target='_blank'>Buka tampilan 3D point cloud</a>`;
+      L.DomEvent.disableClickPropagation(div);
+      return div;
+    };
+    panel.addTo(map);
 
-document.getElementById('btnQ').onclick = function () {
-  var tmin = parseFloat(document.getElementById('tmin').value);
-  var n = 0;
-  layerObjek.eachLayer(function (l) {
-    var p = l.feature.properties;
-    var cocok = p.kelas_nama === 'bangunan' && p.h_median >= tmin;
-    l.setStyle(cocok ? { color: '#ffff00', weight: 3, fillOpacity: 0.6 } : { color: '#999999', weight: 1, fillOpacity: 0.05 });
-    if (cocok) n++;
-  });
-  document.getElementById('hasilQ').innerHTML = n + ' bangunan dengan tinggi >= ' + tmin + ' m';
-};
-document.getElementById('btnR').onclick = function () {
-  layerObjek.eachLayer(function (l) { l.setStyle(gayaKelas(l.feature)); });
-  document.getElementById('hasilQ').innerHTML = '';
-};
-</script>
+    document.getElementById('btnQ').onclick = function () {
+      var tmin = parseFloat(document.getElementById('tmin').value);
+      var n = 0;
+      layerObjek.eachLayer(function (l) {
+        var p = l.feature.properties;
+        var cocok = p.kelas_nama === 'bangunan' && p.h_median >= tmin;
+        l.setStyle(cocok ? { color: '#ffff00', weight: 3, fillOpacity: 0.6 } : { color: '#999999', weight: 1, fillOpacity: 0.05 });
+        if (cocok) n++;
+      });
+      document.getElementById('hasilQ').innerHTML = n + ' bangunan dengan tinggi >= ' + tmin + ' m';
+    };
+    document.getElementById('btnR').onclick = function () {
+      layerObjek.eachLayer(function (l) { l.setStyle(gayaKelas(l.feature)); });
+      document.getElementById('hasilQ').innerHTML = '';
+    };
+  </script>
 </body>
+
 </html>
