@@ -47,7 +47,7 @@
     ortho.addTo(map);
 
     // 2. Warna per kelas (ISI sesuai nilai kelas_nama milikmu)
-    var warna = { 'bangunan': '#e31a1c', 'vegetasi': '#33a02c', 'jalan': '#a6761d', 'lainnya': '#999999' };
+    var warna = { 'bangunan': '#e31a1c', 'vegetasi': '#33a02c', 'jalan': '#a6761d', 'lahan terbuka': '#999999' };
     function gayaKelas(f) {
       var c = warna[f.properties.kelas_nama] || '#999999';
       return { color: c, weight: 1, fillColor: c, fillOpacity: 0.35 };
@@ -91,7 +91,7 @@
     legend.onAdd = function () {
       var d = L.DomUtil.create('div', 'legend');
       d.innerHTML = '<b>Kelas</b><br>';
-      Object.keys(warna).forEach(function (k) { d.innerHTML += `- ${k}<br>`; });
+      Object.keys(warna).forEach(function (k) { d.innerHTML += `<i style='background:${warna[k]}'></i> ${k}<br>`; });
       return d;
     };
     legend.addTo(map);
